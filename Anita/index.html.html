@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Anita — Our Memories</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=DM+Sans:wght@300;400&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg: #0d0d0d;
+  --grey: #1a1a1a;
+  --muted: #3a3a3a;
+  --text-dim: #555;
+  --text-mid: #888;
+  --white: #f0f0f0;
+  --c1: #ff3cac;   /* hot pink */
+  --c2: #ffdd57;   /* yellow */
+  --c3: #00f5d4;   /* teal */
+  --c4: #ff6b35;   /* orange */
+  --c5: #a855f7;   /* purple */
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text-dim);
+  font-family: 'DM Sans', sans-serif;
+  overflow-x: hidden;
+  min-height: 100vh;
+}
+
+/* ===== NOISE OVERLAY ===== */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 9997;
+  opacity: 0.6;
+}
+
+/* ===== CANVAS ===== */
+#fx-canvas {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9998;
+}
+
+/* ===== INTRO ===== */
+#intro {
+  position: fixed;
+  inset: 0;
+  background: #080808;
+  z-index: 999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  transition: opacity 1.2s ease, visibility 1.2s;
+}
+#intro.out { opacity: 0; visibility: hidden; pointer-events: none; }
+
+.intro-eyebrow {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.65rem;
+  letter-spacing: 0.6em;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  animation: fadein 1s ease 0.5s both;
+}
+
+.intro-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(4rem, 15vw, 10rem);
+  line-height: 0.9;
+  color: #222;
+  text-align: center;
+  animation: fadein 1s ease 0.8s both;
+  position: relative;
+}
+.intro-title span {
+  display: block;
+  color: #fff;
+  -webkit-text-stroke: 1px #333;
+}
+
+.intro-hint {
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  font-size: 1rem;
+  color: var(--text-dim);
+  animation: fadein 1s ease 1.2s both;
+}
+
+.intro-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--text-dim);
+  animation: blink 1.5s ease-in-out infinite 2s;
+}
+
+.enter-btn {
+  margin-top: 1rem;
+  padding: 1rem 3.5rem;
+  background: transparent;
+  border: 1px solid #333;
+  color: #555;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.7rem;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.4s;
+  animation: fadein 1s ease 1.8s both;
+  position: relative;
+  overflow: hidden;
+}
+.enter-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--white);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.4s ease;
+  z-index: -1;
+}
+.enter-btn:hover { color: #000; border-color: var(--white); }
+.enter-btn:hover::after { transform: scaleX(1); }
+
+/* ===== HEADER ===== */
+header {
+  padding: 5rem 4rem 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  border-bottom: 1px solid #1e1e1e;
+  position: relative;
+}
+
+.header-eyebrow {
+  font-size: 0.6rem;
+  letter-spacing: 0.5em;
+  color: var(--text-dim);
+  text-transform: uppercase;
+}
+
+.header-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(3rem, 8vw, 6rem);
+  color: #222;
+  line-height: 1;
+  -webkit-text-stroke: 1px #2a2a2a;
+}
+
+.header-sub {
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  font-size: 1rem;
+  color: var(--text-dim);
+  margin-top: 0.5rem;
+}
+
+.header-instruction {
+  position: absolute;
+  right: 4rem;
+  bottom: 2rem;
+  font-size: 0.6rem;
+  letter-spacing: 0.3em;
+  color: var(--muted);
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+.pulse-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--muted);
+  animation: blink 2s ease-in-out infinite;
+}
+
+/* ===== GALLERY ===== */
+.gallery {
+  padding: 4rem;
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  grid-template-rows: auto auto;
+  gap: 2px;
+  background: #111;
+}
+
+/* ===== MEMORY CARD ===== */
+.memory {
+  position: relative;
+  overflow: hidden;
+  cursor: crosshair;
+  background: #111;
+}
+
+.memory:nth-child(1) { grid-column: 1; grid-row: 1 / 3; }
+.memory:nth-child(2) { grid-column: 2; grid-row: 1; }
+.memory:nth-child(3) { grid-column: 2; grid-row: 2; }
+
+.memory-img-wrap {
+  width: 100%;
+  height: 100%;
+  min-height: 320px;
+  position: relative;
+  overflow: hidden;
+}
+
+.memory-img-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  filter: grayscale(100%) brightness(0.55) contrast(1.1);
+  transition: filter 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+              transform 1.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  transform-origin: center;
+}
+
+.memory.awakened .memory-img-wrap img {
+  filter: grayscale(0%) brightness(1) contrast(1);
+  transform: scale(1.04);
+}
+
+/* Color splash overlay */
+.color-splash {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+  mix-blend-mode: color-dodge;
+  pointer-events: none;
+}
+.memory.awakened .color-splash { opacity: 1; }
+
+.memory:nth-child(1) .color-splash {
+  background: radial-gradient(ellipse at 30% 60%, rgba(255,60,172,0.25), transparent 70%);
+}
+.memory:nth-child(2) .color-splash {
+  background: radial-gradient(ellipse at 70% 40%, rgba(0,245,212,0.25), transparent 70%);
+}
+.memory:nth-child(3) .color-splash {
+  background: radial-gradient(ellipse at 50% 50%, rgba(255,221,87,0.2), transparent 70%);
+}
+
+/* Scan line effect on dormant */
+.memory:not(.awakened) .memory-img-wrap::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0,0,0,0.15) 2px,
+    rgba(0,0,0,0.15) 4px
+  );
+  pointer-events: none;
+}
+
+/* Dormant number label */
+.memory-number {
+  position: absolute;
+  top: 1.5rem;
+  left: 1.5rem;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 5rem;
+  line-height: 1;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(255,255,255,0.08);
+  pointer-events: none;
+  transition: opacity 0.5s;
+  z-index: 2;
+}
+.memory.awakened .memory-number { opacity: 0; }
+
+/* OVERLAY — hidden message */
+.memory-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 2rem;
+  background: linear-gradient(to top, rgba(0,0,0,0.85) 0%, transparent 60%);
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.6s ease 0.2s, transform 0.6s ease 0.2s;
+  z-index: 3;
+}
+.memory.awakened .memory-overlay {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.memory-tag {
+  font-size: 0.55rem;
+  letter-spacing: 0.5em;
+  text-transform: uppercase;
+  margin-bottom: 0.6rem;
+}
+.memory:nth-child(1) .memory-tag { color: var(--c1); }
+.memory:nth-child(2) .memory-tag { color: var(--c3); }
+.memory:nth-child(3) .memory-tag { color: var(--c2); }
+
+.memory-caption {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(1.1rem, 2.5vw, 1.5rem);
+  font-style: italic;
+  color: #fff;
+  line-height: 1.4;
+  margin-bottom: 0.8rem;
+}
+
+.memory-note {
+  font-size: 0.8rem;
+  color: rgba(255,255,255,0.55);
+  line-height: 1.6;
+  font-weight: 300;
+}
+
+/* Wake up prompt */
+.wake-prompt {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 4;
+  pointer-events: none;
+  transition: opacity 0.4s;
+}
+.memory.awakened .wake-prompt { opacity: 0; }
+
+.wake-ring {
+  width: 60px; height: 60px;
+  border-radius: 50%;
+  border: 1px solid rgba(255,255,255,0.15);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: ring-pulse 2.5s ease-in-out infinite;
+}
+.wake-ring::after {
+  content: '';
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.3);
+}
+
+/* Neon border on awaken */
+.memory::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 2px solid transparent;
+  pointer-events: none;
+  transition: border-color 0.6s ease;
+  z-index: 5;
+}
+.memory:nth-child(1).awakened::after { border-color: var(--c1); }
+.memory:nth-child(2).awakened::after { border-color: var(--c3); }
+.memory:nth-child(3).awakened::after { border-color: var(--c2); }
+
+/* ===== DORMANT STRIP ===== */
+.dormant-strip {
+  padding: 1.5rem 4rem;
+  border-top: 1px solid #1a1a1a;
+  display: flex;
+  align-items: center;
+  gap: 3rem;
+  overflow: hidden;
+}
+.strip-text {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 0.9rem;
+  letter-spacing: 0.4em;
+  color: #222;
+  white-space: nowrap;
+  animation: marquee 20s linear infinite;
+}
+
+/* ===== CLIMAX SECTION ===== */
+#climax {
+  padding: 8rem 4rem;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+  display: none;
+}
+#climax.visible { display: block; }
+
+.climax-bg {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 50%,
+    rgba(255,60,172,0.08) 0%,
+    rgba(168,85,247,0.06) 40%,
+    transparent 70%);
+  animation: bg-pulse 3s ease-in-out infinite;
+}
+
+.climax-label {
+  font-size: 0.6rem;
+  letter-spacing: 0.6em;
+  color: var(--c1);
+  text-transform: uppercase;
+  margin-bottom: 2rem;
+  animation: fadein 0.8s ease both;
+}
+
+.climax-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(4rem, 12vw, 9rem);
+  line-height: 0.9;
+  margin-bottom: 2rem;
+  position: relative;
+}
+
+.climax-title .line1 {
+  display: block;
+  color: #1a1a1a;
+  -webkit-text-stroke: 1px #333;
+}
+.climax-title .line2 {
+  display: block;
+  background: linear-gradient(90deg, var(--c1), var(--c2), var(--c3), var(--c1));
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: shimmer 3s linear infinite;
+}
+
+.climax-message {
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  font-size: clamp(1.1rem, 2.5vw, 1.5rem);
+  color: rgba(240,240,240,0.6);
+  max-width: 600px;
+  margin: 0 auto 3rem;
+  line-height: 1.8;
+}
+
+.climax-hearts {
+  font-size: 2rem;
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+  margin-bottom: 3rem;
+  animation: fadein 1s ease 0.5s both;
+}
+.climax-hearts span {
+  display: inline-block;
+  animation: float 2s ease-in-out infinite;
+}
+.climax-hearts span:nth-child(2) { animation-delay: 0.3s; }
+.climax-hearts span:nth-child(3) { animation-delay: 0.6s; }
+
+.shoot-btn {
+  padding: 1.2rem 4rem;
+  background: linear-gradient(135deg, var(--c1), var(--c5));
+  border: none;
+  color: white;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.7rem;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: transform 0.3s, filter 0.3s;
+  position: relative;
+  overflow: hidden;
+}
+.shoot-btn:hover {
+  transform: scale(1.05);
+  filter: brightness(1.2);
+}
+
+/* ===== ANIMATIONS ===== */
+@keyframes fadein {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes blink {
+  0%, 100% { opacity: 0.3; }
+  50% { opacity: 1; }
+}
+@keyframes ring-pulse {
+  0%, 100% { transform: scale(1); opacity: 0.5; }
+  50% { transform: scale(1.3); opacity: 0.2; }
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@keyframes shimmer {
+  0% { background-position: 0% center; }
+  100% { background-position: 300% center; }
+}
+@keyframes bg-pulse {
+  0%, 100% { opacity: 0.8; }
+  50% { opacity: 1.2; }
+}
+@keyframes confetti-fall {
+  0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+}
+
+/* Responsive */
+@media (max-width: 700px) {
+  .gallery {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto;
+    padding: 2px;
+  }
+  .memory:nth-child(1),
+  .memory:nth-child(2),
+  .memory:nth-child(3) {
+    grid-column: 1;
+    grid-row: auto;
+  }
+  .memory-img-wrap { min-height: 280px; }
+  header, .dormant-strip, #climax { padding-left: 1.5rem; padding-right: 1.5rem; }
+  .header-instruction { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- CANVAS FOR FX -->
+<canvas id="fx-canvas"></canvas>
+
+<!-- INTRO -->
+<div id="intro">
+  <p class="intro-eyebrow">A gift for</p>
+  <h1 class="intro-title">
+    <span style="-webkit-text-stroke: 1px #222; color: transparent;">Our</span>
+    <span>Memories</span>
+  </h1>
+  <p class="intro-hint">They're waiting for you to wake them up.</p>
+  <div class="intro-dot"></div>
+  <button class="enter-btn" onclick="enterPage()">Enter ↗</button>
+</div>
+
+<!-- HEADER -->
+<header>
+  <p class="header-eyebrow">Anita — The Album</p>
+  <h2 class="header-title">Still Life<br><span style="color: #1e1e1e; -webkit-text-stroke: 1px #2a2a2a;">In Grey</span></h2>
+  <p class="header-sub">Everything here is asleep. Only you can bring it back.</p>
+  <div class="header-instruction">
+    <div class="pulse-dot"></div>
+    Hover each photo to reveal
+  </div>
+</header>
+
+<!-- GALLERY -->
+<div class="gallery">
+
+  <!-- MEMORY 1 -->
+  <div class="memory" id="m1" onmouseenter="awaken(this, 1)" ontouchstart="awaken(this, 1)">
+    <div class="memory-img-wrap">
+      <img src="pic1.jpg" alt="Memory 1" onerror="this.style.background='#1a1a1a'; this.style.minHeight='500px'">
+      <div class="color-splash"></div>
+    </div>
+    <div class="memory-number">01</div>
+    <div class="wake-prompt"><div class="wake-ring"></div></div>
+    <div class="memory-overlay">
+      <p class="memory-tag">✦ &nbsp; Her Energy</p>
+      <p class="memory-caption">"She walks in and the whole room shifts."</p>
+      <p class="memory-note">There's something about her presence that just cannot be manufactured. It's purely, entirely her.</p>
+    </div>
+  </div>
+
+  <!-- MEMORY 2 -->
+  <div class="memory" id="m2" onmouseenter="awaken(this, 2)" ontouchstart="awaken(this, 2)">
+    <div class="memory-img-wrap">
+      <img src="pic2.jpg" alt="Memory 2" onerror="this.style.background='#161616'; this.style.minHeight='260px'">
+      <div class="color-splash"></div>
+    </div>
+    <div class="memory-number">02</div>
+    <div class="wake-prompt"><div class="wake-ring"></div></div>
+    <div class="memory-overlay">
+      <p class="memory-tag">✦ &nbsp; Her Strength</p>
+      <p class="memory-caption">"She carries it all and still smiles."</p>
+      <p class="memory-note">Most people would have folded. She didn't even flinch. That's not luck — that's who she is.</p>
+    </div>
+  </div>
+
+  <!-- MEMORY 3 -->
+  <div class="memory" id="m3" onmouseenter="awaken(this, 3)" ontouchstart="awaken(this, 3)">
+    <div class="memory-img-wrap">
+      <img src="pic3.jpg" alt="Memory 3" onerror="this.style.background='#131313'; this.style.minHeight='260px'">
+      <div class="color-splash"></div>
+    </div>
+    <div class="memory-number">03</div>
+    <div class="wake-prompt"><div class="wake-ring"></div></div>
+    <div class="memory-overlay">
+      <p class="memory-tag">✦ &nbsp; Her Light</p>
+      <p class="memory-caption">"This is what rare looks like."</p>
+      <p class="memory-note">She doesn't try to be beautiful, warm, or magnetic. She just is. And that's the most remarkable thing.</p>
+    </div>
+  </div>
+
+</div>
+
+<!-- DORMANT STRIP -->
+<div class="dormant-strip">
+  <div class="strip-text">
+    WAKE THE MEMORIES &nbsp;◆&nbsp; WAKE THE MEMORIES &nbsp;◆&nbsp; WAKE THE MEMORIES &nbsp;◆&nbsp; WAKE THE MEMORIES &nbsp;◆&nbsp; WAKE THE MEMORIES &nbsp;◆&nbsp; WAKE THE MEMORIES &nbsp;◆&nbsp;
+    WAKE THE MEMORIES &nbsp;◆&nbsp; WAKE THE MEMORIES &nbsp;◆&nbsp; WAKE THE MEMORIES &nbsp;◆&nbsp; WAKE THE MEMORIES &nbsp;◆&nbsp; WAKE THE MEMORIES &nbsp;◆&nbsp; WAKE THE MEMORIES &nbsp;◆&nbsp;
+  </div>
+</div>
+
+<!-- CLIMAX -->
+<div id="climax">
+  <div class="climax-bg"></div>
+  <p class="climax-label">✦ &nbsp; All memories unlocked &nbsp; ✦</p>
+  <h2 class="climax-title">
+    <span class="line1">Happy</span>
+    <span class="line2">Birthday</span>
+    <span class="line1" style="-webkit-text-stroke: 1px var(--c1); color: transparent;">Anita</span>
+  </h2>
+  <div class="climax-hearts">
+    <span>💎</span><span>🌸</span><span>💎</span>
+  </div>
+  <p class="climax-message">
+    "Every photo tells the same story — a girl who is magnetic, unbreakable, and completely one of a kind. Today is yours, Anita. Every single second of it."
+  </p>
+  <button class="shoot-btn" onclick="CHAOS()">🎉 &nbsp; CELEBRATE ANITA</button>
+</div>
+
+<!-- NAME EXPLOSION OVERLAY -->
+<div id="name-explosion" style="
+  display:none;
+  position:fixed;
+  inset:0;
+  z-index:9996;
+  pointer-events:none;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+">
+  <div id="name-letters" style="
+    font-family:'Bebas Neue',sans-serif;
+    font-size: clamp(6rem, 18vw, 14rem);
+    display:flex;
+    gap:0.05em;
+    position:relative;
+    z-index:2;
+  "></div>
+</div>
+
+<style>
+@keyframes letter-smash {
+  0%   { transform: scale(0) rotate(-20deg); opacity:0; }
+  40%  { transform: scale(1.4) rotate(4deg); opacity:1; }
+  60%  { transform: scale(0.95) rotate(-2deg); }
+  80%  { transform: scale(1.08) rotate(1deg); }
+  100% { transform: scale(1) rotate(0deg); opacity:1; }
+}
+@keyframes letter-shatter {
+  0%   { transform: scale(1) rotate(0deg); opacity:1; }
+  30%  { transform: scale(1.3) rotate(var(--rot)); opacity:0.8; }
+  100% { transform: scale(3) translate(var(--tx), var(--ty)) rotate(var(--rot2)); opacity:0; }
+}
+@keyframes strobe-flash {
+  0%,100% { opacity:0; }
+  10%,30%,50%,70%,90% { opacity:1; }
+  20%,40%,60%,80% { opacity:0; }
+}
+@keyframes photo-shake {
+  0%,100% { transform: translate(0,0) rotate(0deg); }
+  15% { transform: translate(-6px, 4px) rotate(-1.5deg); }
+  30% { transform: translate(6px, -4px) rotate(1.5deg); }
+  45% { transform: translate(-4px, 6px) rotate(-1deg); }
+  60% { transform: translate(4px, -2px) rotate(2deg); }
+  75% { transform: translate(-3px, 3px) rotate(-0.5deg); }
+}
+@keyframes firework-trail {
+  0%   { transform: scaleY(1); opacity:1; }
+  100% { transform: scaleY(0); opacity:0; }
+}
+.photo-shaking { animation: photo-shake 0.5s ease-in-out 6; }
+.strobe-overlay {
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:9995;
+  animation: strobe-flash 0.8s ease forwards;
+}
+</style>
+
+<script>
+// ===== CANVAS SETUP =====
+const canvas = document.getElementById('fx-canvas');
+const ctx = canvas.getContext('2d');
+let W, H;
+function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+window.addEventListener('resize', resize);
+resize();
+
+// ===== PARTICLES =====
+let particles = [];
+const COLORS = ['#ff3cac','#ffdd57','#00f5d4','#ff6b35','#a855f7','#ffffff','#ff0055','#00ffaa'];
+
+function mkParticle(x, y, color, burst=false) {
+  const angle = Math.random() * Math.PI * 2;
+  const speed = burst ? Math.random() * 12 + 4 : Math.random() * 1.5 + 0.3;
+  return {
+    x, y,
+    vx: Math.cos(angle) * speed,
+    vy: burst ? (Math.random() - 0.85) * 14 : Math.sin(angle) * speed - 1,
+    size: burst ? Math.random() * 10 + 3 : Math.random() * 3 + 1,
+    color, alpha: 1,
+    life: burst ? 100 + Math.random() * 80 : 80 + Math.random() * 80,
+    maxLife: burst ? 180 : 160,
+    shape: ['rect','circle','diamond'][Math.floor(Math.random()*3)],
+    rotation: Math.random() * Math.PI * 2,
+    rotSpeed: (Math.random() - 0.5) * 0.25,
+    gravity: burst ? 0.22 : 0,
+  };
+}
+
+// Firework rocket + explosion
+let fireworks = [];
+function launchFirework(x) {
+  fireworks.push({
+    x, y: H,
+    vy: -(Math.random() * 10 + 14),
+    targetY: H * 0.1 + Math.random() * H * 0.35,
+    color: COLORS[Math.floor(Math.random() * COLORS.length)],
+    exploded: false,
+    trail: []
+  });
+}
+
+function spawnBurst(x, y, count=60) {
+  for (let i=0;i<count;i++)
+    particles.push(mkParticle(x, y, COLORS[Math.floor(Math.random()*COLORS.length)], true));
+}
+
+function drawLoop() {
+  ctx.clearRect(0, 0, W, H);
+
+  // Draw fireworks
+  fireworks = fireworks.filter(fw => fw.alpha === undefined || fw.alpha > 0);
+  for (const fw of fireworks) {
+    if (!fw.exploded) {
+      fw.trail.push({x: fw.x, y: fw.y});
+      if (fw.trail.length > 12) fw.trail.shift();
+      fw.y += fw.vy;
+      fw.vy += 0.3;
+      // Draw trail
+      for (let i=0; i<fw.trail.length; i++) {
+        const t = fw.trail[i];
+        ctx.save();
+        ctx.globalAlpha = (i / fw.trail.length) * 0.6;
+        ctx.fillStyle = fw.color;
+        ctx.beginPath();
+        ctx.arc(t.x, t.y, 3 * (i / fw.trail.length), 0, Math.PI*2);
+        ctx.fill();
+        ctx.restore();
+      }
+      // Draw rocket head
+      ctx.save();
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = '#fff';
+      ctx.beginPath();
+      ctx.arc(fw.x, fw.y, 4, 0, Math.PI*2);
+      ctx.fill();
+      ctx.restore();
+      // Explode at target
+      if (fw.y <= fw.targetY) {
+        fw.exploded = true;
+        // Big burst
+        for (let i=0;i<120;i++) {
+          const angle = (i/120)*Math.PI*2;
+          const speed = Math.random()*8+2;
+          particles.push({
+            x: fw.x, y: fw.y,
+            vx: Math.cos(angle)*speed,
+            vy: Math.sin(angle)*speed,
+            size: Math.random()*6+2,
+            color: fw.color,
+            alpha:1, life:120+Math.random()*60, maxLife:180,
+            shape:'circle', rotation:0, rotSpeed:0, gravity:0.1
+          });
+        }
+        // Star burst secondary
+        const c2 = COLORS[Math.floor(Math.random()*COLORS.length)];
+        for (let i=0;i<60;i++) {
+          const angle = (i/60)*Math.PI*2;
+          const speed = Math.random()*4+1;
+          particles.push({
+            x: fw.x, y: fw.y,
+            vx: Math.cos(angle)*speed,
+            vy: Math.sin(angle)*speed,
+            size: Math.random()*3+1,
+            color: c2,
+            alpha:1, life:90+Math.random()*40, maxLife:130,
+            shape:'rect', rotation:Math.random()*Math.PI, rotSpeed:(Math.random()-0.5)*0.3, gravity:0.08
+          });
+        }
+        // Flash ring on canvas
+        ctx.save();
+        ctx.strokeStyle = fw.color;
+        ctx.lineWidth = 3;
+        ctx.globalAlpha = 0.8;
+        ctx.beginPath();
+        ctx.arc(fw.x, fw.y, 30, 0, Math.PI*2);
+        ctx.stroke();
+        ctx.restore();
+        fw.alpha = 0;
+      }
+    }
+  }
+
+  // Draw particles
+  particles = particles.filter(p => p.life > 0);
+  for (const p of particles) {
+    p.x += p.vx; p.y += p.vy; p.vy += p.gravity;
+    p.life--; p.rotation += p.rotSpeed;
+    p.alpha = p.life / p.maxLife;
+    ctx.save();
+    ctx.globalAlpha = p.alpha;
+    ctx.fillStyle = p.color;
+    ctx.translate(p.x, p.y);
+    ctx.rotate(p.rotation);
+    if (p.shape === 'rect') {
+      ctx.fillRect(-p.size/2, -p.size/2, p.size, p.size*0.45);
+    } else if (p.shape === 'diamond') {
+      ctx.beginPath();
+      ctx.moveTo(0, -p.size); ctx.lineTo(p.size*0.6, 0);
+      ctx.lineTo(0, p.size); ctx.lineTo(-p.size*0.6, 0);
+      ctx.closePath(); ctx.fill();
+    } else {
+      ctx.beginPath();
+      ctx.arc(0, 0, p.size/2, 0, Math.PI*2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  requestAnimationFrame(drawLoop);
+}
+drawLoop();
+
+// ===== INTRO =====
+function enterPage() { document.getElementById('intro').classList.add('out'); }
+
+// ===== AWAKEN =====
+let awakenedCount = 0;
+const awakenedSet = new Set();
+function awaken(el, index) {
+  if (awakenedSet.has(index)) return;
+  awakenedSet.add(index); awakenedCount++;
+  el.classList.add('awakened');
+  const rect = el.getBoundingClientRect();
+  spawnBurst(rect.left + rect.width/2, rect.top + rect.height/2, 40);
+  setTimeout(() => {
+    for (let i=0;i<15;i++) {
+      particles.push(mkParticle(
+        rect.left + Math.random()*rect.width,
+        rect.top + Math.random()*rect.height,
+        COLORS[Math.floor(Math.random()*COLORS.length)], true
+      ));
+    }
+  }, 300);
+  if (awakenedCount === 3) setTimeout(showClimax, 800);
+}
+
+// ===== SHOW CLIMAX =====
+function showClimax() {
+  const climax = document.getElementById('climax');
+  climax.classList.add('visible');
+  climax.scrollIntoView({ behavior:'smooth', block:'start' });
+}
+
+// ===== THE CHAOS =====
+function CHAOS() {
+  // 1. STROBE FLASH
+  const strobe = document.createElement('div');
+  strobe.className = 'strobe-overlay';
+  ['#ff3cac','#ffdd57','#00f5d4','#a855f7'].forEach((c,i) => {
+    setTimeout(()=>{ strobe.style.background = c; }, i*120);
+  });
+  document.body.appendChild(strobe);
+  setTimeout(()=> strobe.remove(), 1000);
+
+  // 2. PHOTO SHAKE
+  document.querySelectorAll('.memory').forEach(m => {
+    m.classList.add('photo-shaking');
+    setTimeout(()=> m.classList.remove('photo-shaking'), 3200);
+  });
+
+  // 3. FIREWORKS — 12 rockets over 4 seconds
+  for (let i=0;i<12;i++) {
+    setTimeout(()=> launchFirework(W*0.1 + Math.random()*W*0.8), i*350);
+  }
+
+  // 4. NAME EXPLOSION — "ANITA" letters smash in then shatter
+  const nameEl = document.getElementById('name-explosion');
+  const lettersEl = document.getElementById('name-letters');
+  lettersEl.innerHTML = '';
+  nameEl.style.display = 'flex';
+
+  const letterColors = ['#ff3cac','#ffdd57','#00f5d4','#ff6b35','#a855f7'];
+  'ANITA'.split('').forEach((ch, i) => {
+    const span = document.createElement('span');
+    span.textContent = ch;
+    span.style.cssText = `
+      color: ${letterColors[i]};
+      display:inline-block;
+      opacity:0;
+      text-shadow: 0 0 40px ${letterColors[i]}, 0 0 80px ${letterColors[i]};
+      animation: letter-smash 0.5s cubic-bezier(.17,.67,.35,1.3) ${0.8 + i*0.12}s forwards;
+    `;
+    lettersEl.appendChild(span);
+  });
+
+  // Shatter letters after they appear
+  setTimeout(() => {
+    lettersEl.querySelectorAll('span').forEach((span, i) => {
+      const rot = (Math.random()-0.5)*720;
+      const tx = (Math.random()-0.5)*600;
+      const ty = (Math.random()-0.5)*500;
+      span.style.setProperty('--rot', rot+'deg');
+      span.style.setProperty('--rot2', (rot*1.5)+'deg');
+      span.style.setProperty('--tx', tx+'px');
+      span.style.setProperty('--ty', ty+'px');
+      span.style.animation = `letter-shatter 0.8s cubic-bezier(.5,0,1,1) ${i*0.06}s forwards`;
+
+      // Particle burst at each letter position
+      const rect = span.getBoundingClientRect();
+      setTimeout(()=>{
+        spawnBurst(rect.left + rect.width/2, rect.top + rect.height/2, 50);
+      }, i*60);
+    });
+    setTimeout(()=> { nameEl.style.display='none'; }, 1500);
+  }, 2200);
+
+  // 5. More fireworks wave 2
+  for (let i=0;i<8;i++) {
+    setTimeout(()=> launchFirework(W*0.05 + Math.random()*W*0.9), 2500 + i*300);
+  }
+
+  // 6. Final mega burst from center
+  setTimeout(()=>{
+    spawnBurst(W/2, H/2, 200);
+    spawnBurst(W*0.2, H*0.3, 80);
+    spawnBurst(W*0.8, H*0.3, 80);
+  }, 4500);
+}
+</script>
+</body>
+</html>
